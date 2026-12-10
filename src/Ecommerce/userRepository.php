@@ -12,11 +12,11 @@ class UserRepository
         private PDO $pdo
     ) {
     }
-
+    
     public function findByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, senha, is_admin FROM usuarios WHERE email = :email LIMIT 1'
+            'SELECT id, name, email, senha, is_admin, avatar, created_at FROM usuarios WHERE email = :email LIMIT 1'
         );
         $stmt->execute(['email' => mb_strtolower(trim($email))]);
         $user = $stmt->fetch();

@@ -21,15 +21,20 @@ return function (App $app) {
 
         /** @var Environment $twig */
         $twig = $request->getAttribute('twig');
+        /** @var UserRepository $repo */
+        $repo = $request->getAttribute('userRepo');
         $page = new Page($twig);
 
+        $adminDb = $repo->findByEmail($_SESSION['admin']['email']) ?? $_SESSION['admin'];
+
         $html = $page->render('admin/index.html', [
-            'admin' => $_SESSION['admin'],
+            'admin' => $adminDb,
         ]);
 
         $response->getBody()->write($html);
         return $response;
     });
+    
 
     // Tela de Login Admin
     $app->get('/admin/login', function (Request $request, Response $response) {
@@ -75,9 +80,11 @@ return function (App $app) {
 
         session_regenerate_id(true);
         $_SESSION['admin'] = [
-            'id'    => $user['id'],
-            'name'  => $user['name'],
-            'email' => $user['email'],
+            'id'         => $user['id'],
+            'name'       => $user['name'],
+            'email'      => $user['email'],
+            'avatar'     => $user['avatar'] ?? null,
+            'created_at' => $user['created_at'] ?? null,
         ];
 
         return $response
